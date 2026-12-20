@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>花蓮山海 · 藍皮慢旅 — Beyond the Blue</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b4f91'/%3E%3Crect x='10' y='20' width='44' height='14' rx='4' fill='%23f3efe4'/%3E%3Ccircle cx='20' cy='46' r='5' fill='%23ffd580'/%3E%3Ccircle cx='44' cy='46' r='5' fill='%23ffd580'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="scene-canvas" aria-label="花蓮山海藍皮火車 3D 互動場景"></canvas>
+
+  <!-- Friendly fallback if browser lacks WebGL 2 -->
+  <div id="webgl-fallback" hidden>
+    <div class="fallback-card">
+      <h1>無法啟用 3D 山海場景</h1>
+      <p>您的瀏覽器或裝置目前未支援 <strong>WebGL 2</strong>，請更新至最新版本的 Chrome、Edge、Firefox 或 Safari，或開啟硬體加速後重新整理頁面。</p>
+    </div>
+  </div>
+
+  <!-- Minimalist Japanese-inspired HUD -->
+  <div id="hud">
+    <!-- Top bar -->
+    <header class="hud-top">
+      <div class="brand-cluster">
+        <div class="brand-card">
+          <div class="brand-title">花蓮山海 · 藍皮慢旅</div>
+          <div class="brand-sub">HUALIEN COASTAL BLUE TRAIN</div>
+        </div>
+
+        <div id="landmark-badge" class="landmark-badge" aria-live="polite">
+          <span class="badge-tag">沿線地標</span>
+          <div class="badge-text">
+            <div id="landmark-title" class="badge-title"></div>
+            <div id="landmark-sub" class="badge-sub"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-sound" type="button" class="action-btn">音景：靜音</button>
+        <button id="btn-dusk" type="button" class="action-btn">盛夏湛藍 (T)</button>
+        <button id="btn-settings" type="button" class="action-btn">設定</button>
+        <button id="btn-hide" type="button" class="action-btn subtle" title="隱藏介面 (H)">隱藏 (H)</button>
+        <nav class="edition-nav" aria-label="版本切換">
+          <a href="../papercraft/" class="edition-link" title="切換至手作紙雕微縮版">紙雕版</a>
+          <span class="edition-sep" aria-hidden="true"></span>
+          <a href="../" class="edition-link" title="返回雙版本入口選單">選單</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Collapsible settings popover -->
+    <aside id="settings-panel" class="settings-panel" aria-label="場景設定">
+      <div class="setting-row">
+        <div class="setting-head">
+          <label for="range-wind">海風風力</label>
+          <span id="wind-val">100%</span>
+        </div>
+        <input id="range-wind" type="range" min="0.1" max="2.0" step="0.05" value="1.0" />
+      </div>
+
+      <div class="setting-row inline">
+        <span>畫質分級</span>
+        <button id="btn-quality" type="button" class="mini-btn">畫質：高畫質</button>
+      </div>
+
+      <div class="setting-row inline">
+        <span>自動運鏡巡禮</span>
+        <button id="btn-autocam" type="button" class="mini-btn">關閉</button>
+      </div>
+
+      <div class="setting-row inline">
+        <span>擷取風景明信片</span>
+        <button id="btn-shot" type="button" class="mini-btn">截圖 (P)</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-head">
+          <label for="input-bgm">本機個人 BGM</label>
+          <button id="btn-bgm-clear" type="button" class="text-btn" hidden>清除</button>
+        </div>
+        <label class="file-pick">
+          <span>選擇本機音檔 (MP3 / WAV / OGG)</span>
+          <input id="input-bgm" type="file" accept="audio/*" />
+        </label>
+        <div id="bgm-status" class="setting-note">僅本機播放，不上傳任何檔案</div>
+      </div>
+    </aside>
+
+    <!-- Mobile landscape touch joystick (shown only in Free Flight on touch/small devices) -->
+    <div id="touch-controls" class="touch-controls" hidden>
+      <div id="joy-base" class="joy-base" aria-label="自由飛行搖桿">
+        <div id="joy-knob" class="joy-knob"></div>
+      </div>
+      <div class="alt-buttons">
+        <button id="btn-ascend" type="button" class="alt-btn">上升</button>
+        <button id="btn-descend" type="button" class="alt-btn">下降</button>
+      </div>
+    </div>
+
+    <!-- Bottom control dock -->
+    <footer class="hud-bottom">
+      <div class="dock-row">
+        <div id="camera-pills" class="pill-group" role="group" aria-label="列車機位"></div>
+        <div class="playback-group">
+          <button id="btn-flight" type="button" class="pill accent">自由飛行 (F)</button>
+          <button id="btn-pause" type="button" class="pill">暫停 (Space)</button>
+          <button id="btn-speed" type="button" class="pill" title="切換巡航倍速">1×</button>
+        </div>
+      </div>
+      <div class="dock-row teleport-row">
+        <span class="row-label">快速傳送</span>
+        <div id="teleport-pills" class="chip-group" role="group" aria-label="花蓮地標傳送"></div>
+      </div>
+      <div class="shortcut-hint">
+        <span>[ / ] 切換機位</span>
+        <span>F 自由飛行 (WASD · QE · Shift · 拖曳視角)</span>
+        <span>1–7 地標傳送</span>
+        <span>T 盛夏／黃昏</span>
+        <span>P 截圖</span>
+        <span>H 隱藏介面</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Restore HUD pill when hidden -->
+  <button id="btn-restore-hud" type="button" class="restore-btn" hidden>顯示介面 (H)</button>
+
+  <!-- Soft notification toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

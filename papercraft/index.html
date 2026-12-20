@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>花蓮山海 · 藍皮紙雕立體書（Beyond the Blue — Papercraft）</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles/main.css">
+  <!-- 100% self-contained vendored Three.js r187 (MIT) — zero build step, offline ready -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./src/vendor/three/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage" aria-label="花蓮山海藍皮紙雕立體書 3D 互動場景"></div>
+
+  <div id="hud">
+    <div class="hud-top">
+      <div class="paper-card title-card" id="spot-banner">
+        <div class="title-kicker">BEYOND THE BLUE · PAPERCRAFT POP-UP</div>
+        <div id="spot-name">花蓮山海 · 藍皮紙雕立體書</div>
+        <div id="spot-sub">移軸微距視角 — 拖曳旋轉 · 滾輪縮放 · 1-7 跳轉地標</div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="paper-chip warm-btn" id="btn-mood" title="切換盛夏暖陽 / 太平洋黃昏 (T)">☀ 盛夏暖陽</button>
+        <button type="button" class="paper-chip" id="btn-popup" title="重展立體書摺頁動畫 (R)">📖 重展立體書</button>
+        <button type="button" class="paper-chip active" id="btn-dof" title="切換移軸微距景深 強/柔/關 (D)">移軸景深：強</button>
+        <button type="button" class="paper-chip" id="btn-quality" title="切換高畫質 / 流暢模式">畫質：高畫質</button>
+        <button type="button" class="paper-chip" id="btn-shot" title="下載紙雕明信片截圖 (P)">📷 截圖</button>
+        <button type="button" class="paper-chip" id="btn-hide" title="隱藏介面 (H)">👁 藏介面</button>
+        <nav class="edition-nav" aria-label="版本切換">
+          <a href="../anime/" class="edition-link" title="切換至清新日系動畫版">動畫版</a>
+          <span class="edition-sep" aria-hidden="true"></span>
+          <a href="../" class="edition-link" title="返回雙版本入口選單">選單</a>
+        </nav>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="spot-strip" id="spot-tabs" aria-label="花蓮七大景點傳送"></div>
+
+      <div class="control-strip">
+        <button type="button" class="paper-chip" id="btn-play" title="暫停 / 繼續 (Space)">⏸ 暫停</button>
+        <button type="button" class="paper-chip" id="btn-speed" title="切換列車巡航倍速">速度 1.0×</button>
+        <span class="divider"></span>
+        <div class="cam-group">
+          <button type="button" class="paper-chip" id="btn-cam-prev" title="上一組運鏡 ([)">◀</button>
+          <span id="cam-label">移軸微縮追拍</span>
+          <button type="button" class="paper-chip" id="btn-cam-next" title="下一組運鏡 (])">▶</button>
+        </div>
+        <button type="button" class="paper-chip" id="btn-autocam" title="自動輪播移軸運鏡">自動運鏡</button>
+        <button type="button" class="paper-chip" id="btn-freefly" title="自由飛行探索 (F)">✈ 自由飛</button>
+        <span class="divider"></span>
+        <button type="button" class="paper-chip" id="btn-ambient" title="紙藝海風與木質輪軌聲">🔈 紙藝音景</button>
+        <button type="button" class="paper-chip" id="btn-piano" title="演奏溫柔氈音鋼琴">🎹 氈音鋼琴</button>
+        <button type="button" class="paper-chip" id="btn-bgm" title="匯入本機音檔作為背景音樂">🎵 載入 BGM</button>
+        <input type="file" id="bgm-input" accept="audio/*">
+      </div>
+    </div>
+  </div>
+
+  <div class="paper-card" id="fly-help">自由飛行中：W/A/S/D 移動 · Q/E 升降 · Shift 加速 · 拖曳視角 · 按 F 返回</div>
+  <div class="paper-card" id="paper-toast" role="status" aria-live="polite"></div>
+  <button type="button" class="paper-chip" id="btn-reveal-hud" title="顯示介面 (H)">顯示介面 (H)</button>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
